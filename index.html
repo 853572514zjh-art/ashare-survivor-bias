@@ -1,0 +1,949 @@
+<title>幸存者偏差 — A股2026半年翻倍股概率解剖</title>
+<style>
+  @font-face {
+    font-family: 'Display';
+    src: local('Georgia'), local('Times New Roman'), local('Songti SC');
+  }
+
+  :root {
+    --bg: #F5F2ED;
+    --bg-card: #FFFFFF;
+    --bg-card-alt: #EDE9E2;
+    --border: #D4CFC6;
+    --text: #1A1A1A;
+    --text-secondary: #5C5650;
+    --text-muted: #8A847C;
+    --gold: #B8860B;
+    --gold-light: #DAA520;
+    --gold-bg: rgba(184,134,11,0.08);
+    --red: #B22222;
+    --red-bg: rgba(178,34,34,0.06);
+    --green: #2E7D32;
+    --bar-bg: #E8E4DC;
+    --highlight: #B8860B;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0C1222;
+      --bg-card: #131B2E;
+      --bg-card-alt: #182139;
+      --border: #243052;
+      --text: #D4D8E0;
+      --text-secondary: #8D95A8;
+      --text-muted: #5A6480;
+      --gold: #D4A843;
+      --gold-light: #E8BE5A;
+      --gold-bg: rgba(212,168,67,0.1);
+      --red: #C44D3E;
+      --red-bg: rgba(196,77,62,0.08);
+      --green: #4CAF50;
+      --bar-bg: #1C2740;
+      --highlight: #E8BE5A;
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+      --shadow-lg: 0 4px 16px rgba(0,0,0,0.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0C1222;
+    --bg-card: #131B2E;
+    --bg-card-alt: #182139;
+    --border: #243052;
+    --text: #D4D8E0;
+    --text-secondary: #8D95A8;
+    --text-muted: #5A6480;
+    --gold: #D4A843;
+    --gold-light: #E8BE5A;
+    --gold-bg: rgba(212,168,67,0.1);
+    --red: #C44D3E;
+    --red-bg: rgba(196,77,62,0.08);
+    --green: #4CAF50;
+    --bar-bg: #1C2740;
+    --highlight: #E8BE5A;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  :root[data-theme="light"] {
+    --bg: #F5F2ED;
+    --bg-card: #FFFFFF;
+    --bg-card-alt: #EDE9E2;
+    --border: #D4CFC6;
+    --text: #1A1A1A;
+    --text-secondary: #5C5650;
+    --text-muted: #8A847C;
+    --gold: #B8860B;
+    --gold-light: #DAA520;
+    --gold-bg: rgba(184,134,11,0.08);
+    --red: #B22222;
+    --red-bg: rgba(178,34,34,0.06);
+    --green: #2E7D32;
+    --bar-bg: #E8E4DC;
+    --highlight: #B8860B;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, 'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 40px 0 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Display', 'Songti SC', Georgia, serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 400;
+    line-height: 1.25;
+    text-wrap: balance;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--gold);
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .hero-meta {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ── Stat tiles ── */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .stat-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-tile .label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .stat-tile .value {
+    font-family: 'Display', Georgia, serif;
+    font-size: 28px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .stat-tile .value.gold { color: var(--gold); }
+  .stat-tile .value.red { color: var(--red); }
+  .stat-tile .value.green { color: var(--green); }
+  .stat-tile .note {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  /* ── Sections ── */
+  .section {
+    margin-bottom: 48px;
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'Display', Georgia, serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    min-width: 18px;
+  }
+  .section-title {
+    font-family: 'Display', 'Songti SC', Georgia, serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text);
+  }
+  .section-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    max-width: 640px;
+  }
+
+  /* ── Canvas charts ── */
+  .chart-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    overflow-x: auto;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ── Funnel ── */
+  .funnel {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+  }
+  .funnel-stage {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 600px;
+    padding: 14px 0;
+  }
+  .funnel-bar-wrap {
+    flex: 1;
+    position: relative;
+  }
+  .funnel-bar {
+    height: 32px;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+    position: relative;
+  }
+  .funnel-bar.full { background: var(--bar-bg); }
+  .funnel-bar.gold { background: var(--gold); opacity: 0.8; }
+  .funnel-bar.holdable { background: var(--green); opacity: 0.7; }
+  .funnel-label {
+    min-width: 100px;
+    text-align: right;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .funnel-value {
+    min-width: 90px;
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .funnel-value .pct {
+    color: var(--text-muted);
+    font-weight: 400;
+    font-size: 12px;
+    margin-left: 4px;
+  }
+  .funnel-arrow {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    padding: 2px 0;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  /* ── Table ── */
+  .data-table-wrap {
+    overflow-x: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+    position: sticky;
+    top: 0;
+    background: var(--bg-card);
+  }
+  th.num, td.num { text-align: right; }
+  td {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--gold-bg); }
+  td.highlight { color: var(--gold); font-weight: 600; }
+  td.red-val { color: var(--red); }
+  td.green-val { color: var(--green); }
+
+  .inline-bar {
+    display: inline-block;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--gold);
+    opacity: 0.5;
+    vertical-align: middle;
+    margin-left: 6px;
+    min-width: 2px;
+  }
+
+  /* ── Callout ── */
+  .callout {
+    background: var(--gold-bg);
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+    margin: 24px 0;
+  }
+  .callout p {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .callout .callout-head {
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 4px;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+  }
+
+  .callout-red {
+    background: var(--red-bg);
+    border-left-color: var(--red);
+  }
+  .callout-red .callout-head { color: var(--red); }
+
+  /* ── Probability cascade ── */
+  .cascade {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .cascade-step {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+  .cascade-line {
+    width: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .cascade-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+    margin-top: 14px;
+  }
+  .cascade-connector {
+    width: 1px;
+    flex: 1;
+    background: var(--border);
+  }
+  .cascade-content {
+    flex: 1;
+    padding: 8px 0 20px 8px;
+  }
+  .cascade-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .cascade-prob {
+    font-family: 'Display', Georgia, serif;
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold);
+    margin-top: 2px;
+  }
+  .cascade-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .cascade-step:last-child .cascade-connector { display: none; }
+  .cascade-step.final .cascade-dot {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--gold);
+    background: var(--bg);
+  }
+  .cascade-step.final .cascade-prob {
+    font-size: 28px;
+    color: var(--red);
+  }
+
+  /* ── Top stocks ── */
+  .stock-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .stock-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stock-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .stock-code {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .stock-ret {
+    font-family: 'Display', Georgia, serif;
+    font-size: 18px;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+  .stock-industry {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .stock-risk {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .page { padding: 24px 16px 48px; }
+    .hero h1 { font-size: 24px; }
+    .hero-meta { flex-direction: column; gap: 4px; }
+    .stat-row { grid-template-columns: 1fr 1fr; }
+    .stock-grid { grid-template-columns: 1fr; }
+    .funnel-stage { gap: 8px; }
+    .funnel-label { min-width: 70px; font-size: 12px; }
+    .funnel-value { min-width: 70px; font-size: 13px; }
+  }
+</style>
+
+<div class="page">
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="hero-eyebrow">Survivorship Bias Analysis</div>
+    <h1>5537只A股，翻倍的有<em>291</em>只</h1>
+    <p class="hero-sub">2026上半年，全市场中位数收益 −15%。但你身边总有人说自己翻倍了。这篇用数据拆解：他们究竟多幸运？</p>
+    <div class="hero-meta">
+      <span>数据截至 2026-06-24</span>
+      <span>涵盖 5,537 只股票</span>
+      <span>110 个行业板块</span>
+    </div>
+  </header>
+
+  <!-- Stat tiles -->
+  <div class="stat-row">
+    <div class="stat-tile">
+      <div class="label">全市场中位数收益</div>
+      <div class="value red">−15.0%</div>
+      <div class="note">多数人在亏钱</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">正收益比例</div>
+      <div class="value">30.6%</div>
+      <div class="note">1,692 / 5,537</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">翻倍股数量</div>
+      <div class="value gold">291</div>
+      <div class="note">5.26% 的股票</div>
+    </div>
+    <div class="stat-tile">
+      <div class="label">能拿住的翻倍</div>
+      <div class="value gold">66</div>
+      <div class="note">低波动 + 小回撤</div>
+    </div>
+  </div>
+
+  <!-- Section 1: Return Distribution -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">I</span>
+      <h2 class="section-title">涨幅分布：一张被扭曲的图</h2>
+    </div>
+    <p class="section-desc">全市场均值 +2.0%，但中位数 −15%。这 17 个百分点的差距，就是那些翻倍股把均值拉上去的。分布重度右偏——大多数人亏损，少数人暴赚。</p>
+    <div class="chart-wrap">
+      <canvas id="distChart" height="280"></canvas>
+    </div>
+  </section>
+
+  <!-- Section 2: Funnel -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">II</span>
+      <h2 class="section-title">概率漏斗：从全市场到"拿住了"</h2>
+    </div>
+    <p class="section-desc">从 5,537 只股票中随机选一只翻倍的概率是 5.3%。但翻倍只是开始——还得拿得住。回撤超过 30%、波动率超过 70% 的票，大多数人早就下车了。</p>
+
+    <div class="funnel">
+      <div class="funnel-stage">
+        <div class="funnel-label">全部A股</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar full" style="width: 100%"></div>
+        </div>
+        <div class="funnel-value">5,537 <span class="pct">100%</span></div>
+      </div>
+      <div class="funnel-arrow">↓ 年初至今涨幅 ≥ 100%</div>
+      <div class="funnel-stage">
+        <div class="funnel-label">翻倍股</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar gold" style="width: 5.26%"></div>
+        </div>
+        <div class="funnel-value" style="color:var(--gold)">291 <span class="pct">5.26%</span></div>
+      </div>
+      <div class="funnel-arrow">↓ 波动率 < 70% 且 回撤 > −30%</div>
+      <div class="funnel-stage">
+        <div class="funnel-label">能拿住的</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar holdable" style="width: 1.2%"></div>
+        </div>
+        <div class="funnel-value" style="color:var(--green)">66 <span class="pct">1.20%</span></div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:24px;">
+      <div class="callout-head">怎么理解 1.2%</div>
+      <p>如果你年初闭着眼在全市场随机买一只股票，翻倍且过程中不被吓下车的概率是 1.2%。大约 83 只里才有 1 只。</p>
+    </div>
+  </section>
+
+  <!-- Section 3: Sector Bayes -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">III</span>
+      <h2 class="section-title">板块条件概率：选对赛道有多重要</h2>
+    </div>
+    <p class="section-desc">110 个行业板块中，仅 48 个板块有翻倍股出现。如果押对了半导体或元器件，翻倍概率从 5% 跃升至 17-24%，提升约 4.6 倍。</p>
+
+    <div class="data-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>板块</th>
+            <th class="num">总数</th>
+            <th class="num">翻倍</th>
+            <th class="num">P(翻倍|板块)</th>
+            <th class="num">板块中位数收益</th>
+            <th>概率分布</th>
+          </tr>
+        </thead>
+        <tbody id="sectorTable"></tbody>
+      </table>
+    </div>
+
+    <div class="callout" style="margin-top:16px;">
+      <div class="callout-head">贝叶斯视角</div>
+      <p>全市场翻倍概率 5.26%。如果你"聪明地"选了 Top 5 板块（半导体、元器件、玻璃、矿物制品、小金属），板块内翻倍概率升至 <strong>24.1%</strong>。但选对板块本身的概率只有 4.8%（5/110 板块），所以联合概率 ≈ 1.16%——比盲选还低，因为还需要你恰好选中那几个板块。</p>
+    </div>
+  </section>
+
+  <!-- Section 4: Volatility & Drawdown -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">IV</span>
+      <h2 class="section-title">波动率与回撤：翻倍的代价</h2>
+    </div>
+    <p class="section-desc">翻倍股的中位年化波动率 78%，中位最大回撤 −26%。这意味着持有过程中，你的账户至少会经历一次 1/4 的缩水——大多数人会在这个点卖出。</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="chart-wrap">
+        <canvas id="volChart" height="260"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="ddChart" height="260"></canvas>
+      </div>
+    </div>
+
+    <div class="data-table-wrap" style="margin-top:12px;">
+      <table>
+        <thead>
+          <tr>
+            <th>波动率层</th>
+            <th class="num">总数</th>
+            <th class="num">翻倍</th>
+            <th class="num">P(翻倍)</th>
+            <th class="num">中位收益</th>
+            <th class="num">中位回撤</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>&lt;30%</td><td class="num">540</td><td class="num">0</td><td class="num">0.00%</td><td class="num red-val">−17.7%</td><td class="num">−24.3%</td></tr>
+          <tr><td>30−50%</td><td class="num">2,532</td><td class="num">1</td><td class="num">0.04%</td><td class="num red-val">−21.5%</td><td class="num">−32.8%</td></tr>
+          <tr><td>50−70%</td><td class="num">1,683</td><td class="num">75</td><td class="num highlight">4.46%</td><td class="num red-val">−3.4%</td><td class="num">−35.4%</td></tr>
+          <tr><td>70−100%</td><td class="num">663</td><td class="num">193</td><td class="num highlight">29.1%</td><td class="num green-val">+44.9%</td><td class="num">−34.8%</td></tr>
+          <tr><td>&gt;100%</td><td class="num">70</td><td class="num">17</td><td class="num highlight">24.3%</td><td class="num red-val">−13.0%</td><td class="num">−44.7%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout-red callout" style="margin-top:16px;">
+      <div class="callout-head">关键洞察</div>
+      <p>翻倍股集中在 70−100% 波动率层（193/286 = 67%）。这意味着翻倍是"颠簸中的暴利"——你不可能在一条平稳的曲线上获得 100% 的收益。波动率低于 50% 的 3,072 只股票里，只有 1 只翻倍。</p>
+    </div>
+  </section>
+
+  <!-- Section 5: Probability Cascade -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">V</span>
+      <h2 class="section-title">概率级联：你身边的人有多幸运</h2>
+    </div>
+    <p class="section-desc">把"选股→翻倍→拿住"拆成独立事件，逐级压缩概率。</p>
+
+    <div class="cascade">
+      <div class="cascade-step">
+        <div class="cascade-line"><div class="cascade-dot"></div><div class="cascade-connector"></div></div>
+        <div class="cascade-content">
+          <div class="cascade-label">全市场随机选 1 只翻倍</div>
+          <div class="cascade-prob">5.26%</div>
+          <div class="cascade-note">291 / 5,537 — 约 19 选 1</div>
+        </div>
+      </div>
+      <div class="cascade-step">
+        <div class="cascade-line"><div class="cascade-dot"></div><div class="cascade-connector"></div></div>
+        <div class="cascade-content">
+          <div class="cascade-label">选对热门板块（Top 5）× 板块内翻倍</div>
+          <div class="cascade-prob">1.16%</div>
+          <div class="cascade-note">P(板块) 4.8% × P(翻倍|板块) 24.1% — 约 86 选 1</div>
+        </div>
+      </div>
+      <div class="cascade-step">
+        <div class="cascade-line"><div class="cascade-dot"></div><div class="cascade-connector"></div></div>
+        <div class="cascade-content">
+          <div class="cascade-label">翻倍股中"能拿住"的比例</div>
+          <div class="cascade-prob">23.1%</div>
+          <div class="cascade-note">66 / 286 翻倍股，回撤 &gt; −30% 且波动率 &lt; 70%</div>
+        </div>
+      </div>
+      <div class="cascade-step final">
+        <div class="cascade-line"><div class="cascade-dot"></div><div class="cascade-connector"></div></div>
+        <div class="cascade-content">
+          <div class="cascade-label">综合概率：选对板块 × 选中翻倍 × 拿得住</div>
+          <div class="cascade-prob">0.27%</div>
+          <div class="cascade-note">约 375 人中有 1 人能做到</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:24px;">
+      <div class="callout-head">一句话总结</div>
+      <p>在 2026 上半年的 A 股市场，一个人声称自己翻倍了且确实拿住了利润，这件事的先验概率约为 <strong>0.27%</strong>。换句话说，如果你的朋友圈有 375 个炒股的人，统计上恰好有 1 个人能做到。不是因为他眼光好，而是因为有足够多的人在掷骰子。</p>
+    </div>
+  </section>
+
+  <!-- Section 6: Top Doubled Stocks -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">VI</span>
+      <h2 class="section-title">翻倍股 Top 12</h2>
+    </div>
+    <div class="stock-grid" id="stockGrid"></div>
+  </section>
+
+  <footer class="footer">
+    数据来源: Tushare 日线面板 · 2026-01-05 至 2026-06-24 · 5,537 只 A 股
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  dist: {
+    labels: ['<-50%','-50~-30%','-30~-10%','-10~0%','0~10%','10~30%','30~50%','50~100%','100~200%','200~500%','>500%'],
+    values: [115, 938, 2186, 606, 357, 474, 255, 315, 198, 85, 8]
+  },
+  sectors: [
+    {name:'半导体', total:194, doubled:46, pct:23.7, medRet:47.2},
+    {name:'元器件', total:308, doubled:53, pct:17.2, medRet:18.7},
+    {name:'玻璃', total:19, doubled:7, pct:36.8, medRet:21.4},
+    {name:'矿物制品', total:37, doubled:7, pct:18.9, medRet:10.3},
+    {name:'通信设备', total:137, doubled:18, pct:13.1, medRet:-9.2},
+    {name:'专用机械', total:291, doubled:36, pct:12.4, medRet:-13.9},
+    {name:'小金属', total:67, doubled:9, pct:13.4, medRet:8.0},
+    {name:'化工原料', total:256, doubled:23, pct:9.0, medRet:-2.6},
+    {name:'纺织机械', total:11, doubled:2, pct:18.2, medRet:-8.5},
+    {name:'陶瓷', total:5, doubled:2, pct:40.0, medRet:-25.8},
+    {name:'火力发电', total:31, doubled:4, pct:12.9, medRet:6.1},
+    {name:'电器仪表', total:107, doubled:8, pct:7.5, medRet:-15.4},
+  ],
+  vol: [
+    {group:'<30%', total:540, doubled:0, pct:0},
+    {group:'30-50%', total:2532, doubled:1, pct:0.04},
+    {group:'50-70%', total:1683, doubled:75, pct:4.46},
+    {group:'70-100%', total:663, doubled:193, pct:29.1},
+    {group:'>100%', total:70, doubled:17, pct:24.3},
+  ],
+  dd: [
+    {group:'<-50%', total:418, doubled:2, pct:0.48},
+    {group:'-50~-30%', total:2933, doubled:77, pct:2.63},
+    {group:'-30~-20%', total:1733, doubled:164, pct:9.46},
+    {group:'-20~-10%', total:388, doubled:43, pct:11.1},
+    {group:'>-10%', total:16, doubled:0, pct:0},
+  ],
+  topStocks: [
+    {code:'688146.SH', ind:'半导体', ret:824.6, vol:99.1, dd:-19.9},
+    {code:'603629.SH', ind:'元器件', ret:692.0, vol:94.6, dd:-42.1},
+    {code:'603256.SH', ind:'玻璃', ret:606.1, vol:81.3, dd:-29.0},
+    {code:'002636.SZ', ind:'元器件', ret:580.8, vol:79.3, dd:-19.1},
+    {code:'603618.SH', ind:'电气设备', ret:553.2, vol:90.1, dd:-24.1},
+    {code:'002491.SZ', ind:'通信设备', ret:515.4, vol:92.8, dd:-25.5},
+    {code:'603115.SH', ind:'铝', ret:506.0, vol:83.6, dd:-22.5},
+    {code:'300209.SZ', ind:'互联网', ret:477.9, vol:97.7, dd:-23.5},
+    {code:'003036.SZ', ind:'纺织机械', ret:459.5, vol:78.2, dd:-14.5},
+    {code:'301373.SZ', ind:'化工原料', ret:453.3, vol:108.0, dd:-21.2},
+    {code:'300489.SZ', ind:'专用机械', ret:421.6, vol:88.2, dd:-21.4},
+    {code:'601869.SH', ind:'通信设备', ret:403.5, vol:78.7, dd:-15.2},
+  ]
+};
+
+function getCSS(prop) {
+  return getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
+}
+
+function setupCanvas(id) {
+  const c = document.getElementById(id);
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = rect.width * dpr;
+  c.height = rect.height * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+function drawDistChart() {
+  const { ctx, w, h } = setupCanvas('distChart');
+  const pad = { top: 24, right: 16, bottom: 44, left: 50 };
+  const cw = w - pad.left - pad.right;
+  const ch = h - pad.top - pad.bottom;
+  const max = Math.max(...DATA.dist.values);
+  const barW = cw / DATA.dist.values.length - 4;
+  const gold = getCSS('--gold');
+  const barBg = getCSS('--bar-bg');
+  const textMuted = getCSS('--text-muted');
+  const textSec = getCSS('--text-secondary');
+  const border = getCSS('--border');
+
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + ch - (ch * i / 4);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(w - pad.right, y);
+    ctx.stroke();
+    ctx.fillStyle = textMuted;
+    ctx.font = '10px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(max * i / 4).toString(), pad.left - 6, y + 3);
+  }
+
+  DATA.dist.values.forEach((v, i) => {
+    const x = pad.left + i * (cw / DATA.dist.values.length) + 2;
+    const barH = (v / max) * ch;
+    const y = pad.top + ch - barH;
+    const isDoubled = i >= 8;
+    ctx.fillStyle = isDoubled ? gold : barBg;
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW, barH, [2, 2, 0, 0]);
+    ctx.fill();
+
+    if (isDoubled) {
+      ctx.fillStyle = gold;
+      ctx.font = 'bold 10px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(v.toString(), x + barW / 2, y - 4);
+    }
+
+    ctx.save();
+    ctx.translate(x + barW / 2, pad.top + ch + 6);
+    ctx.rotate(-0.52);
+    ctx.fillStyle = textMuted;
+    ctx.font = '10px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(DATA.dist.labels[i], 0, 0);
+    ctx.restore();
+  });
+}
+
+function drawBarChart(id, data, labelKey, valueKey, title) {
+  const { ctx, w, h } = setupCanvas(id);
+  const pad = { top: 30, right: 16, bottom: 34, left: 60 };
+  const cw = w - pad.left - pad.right;
+  const ch = h - pad.top - pad.bottom;
+  const max = Math.max(...data.map(d => d[valueKey]));
+  const barH = ch / data.length - 6;
+  const gold = getCSS('--gold');
+  const barBg = getCSS('--bar-bg');
+  const textMuted = getCSS('--text-muted');
+  const text = getCSS('--text');
+
+  ctx.fillStyle = textMuted;
+  ctx.font = '11px -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(title, pad.left, 16);
+
+  data.forEach((d, i) => {
+    const y = pad.top + i * (ch / data.length) + 3;
+    const bw = max > 0 ? (d[valueKey] / max) * cw : 0;
+
+    ctx.fillStyle = barBg;
+    ctx.beginPath();
+    ctx.roundRect(pad.left, y, cw, barH, 3);
+    ctx.fill();
+
+    if (bw > 0) {
+      ctx.fillStyle = gold;
+      ctx.globalAlpha = 0.75;
+      ctx.beginPath();
+      ctx.roundRect(pad.left, y, Math.max(bw, 4), barH, 3);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.fillStyle = textMuted;
+    ctx.font = '11px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(d[labelKey], pad.left - 6, y + barH / 2 + 4);
+
+    ctx.fillStyle = text;
+    ctx.font = 'bold 11px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    const label = d[valueKey].toFixed(1) + '%';
+    ctx.fillText(label, pad.left + Math.max(bw, 4) + 6, y + barH / 2 + 4);
+  });
+}
+
+function buildSectorTable() {
+  const tbody = document.getElementById('sectorTable');
+  const maxPct = Math.max(...DATA.sectors.map(s => s.pct));
+  DATA.sectors.forEach(s => {
+    const tr = document.createElement('tr');
+    const retClass = s.medRet >= 0 ? 'green-val' : 'red-val';
+    const barW = (s.pct / maxPct) * 80;
+    tr.innerHTML = `
+      <td>${s.name}</td>
+      <td class="num">${s.total}</td>
+      <td class="num">${s.doubled}</td>
+      <td class="num highlight">${s.pct.toFixed(1)}%</td>
+      <td class="num ${retClass}">${s.medRet >= 0 ? '+' : ''}${s.medRet.toFixed(1)}%</td>
+      <td><span class="inline-bar" style="width:${barW}px"></span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function buildStockGrid() {
+  const grid = document.getElementById('stockGrid');
+  DATA.topStocks.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'stock-card';
+    card.innerHTML = `
+      <div class="stock-card-head">
+        <span class="stock-code">${s.code}</span>
+        <span class="stock-ret">+${s.ret.toFixed(0)}%</span>
+      </div>
+      <div class="stock-industry">${s.ind}</div>
+      <div class="stock-risk">
+        <span>波动率 ${s.vol.toFixed(0)}%</span>
+        <span>回撤 ${s.dd.toFixed(0)}%</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function render() {
+  drawDistChart();
+  drawBarChart('volChart', DATA.vol, 'group', 'pct', '波动率分层 — 翻倍概率');
+  drawBarChart('ddChart', DATA.dd, 'group', 'pct', '最大回撤分层 — 翻倍概率');
+  buildSectorTable();
+  buildStockGrid();
+}
+
+render();
+window.addEventListener('resize', () => {
+  drawDistChart();
+  drawBarChart('volChart', DATA.vol, 'group', 'pct', '波动率分层 — 翻倍概率');
+  drawBarChart('ddChart', DATA.dd, 'group', 'pct', '最大回撤分层 — 翻倍概率');
+});
+
+const observer = new MutationObserver(() => {
+  drawDistChart();
+  drawBarChart('volChart', DATA.vol, 'group', 'pct', '波动率分层 — 翻倍概率');
+  drawBarChart('ddChart', DATA.dd, 'group', 'pct', '最大回撤分层 — 翻倍概率');
+});
+observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
