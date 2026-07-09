@@ -475,6 +475,106 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* ── Timing tiers ── */
+  .sub-h {
+    font-family: 'Display', 'Songti SC', Georgia, serif;
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--text);
+    margin: 28px 0 4px;
+  }
+  .tier-row {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 4px;
+  }
+  .tier {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .tier-label {
+    min-width: 180px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-align: right;
+  }
+  .tier-barwrap {
+    flex: 1;
+    background: var(--bar-bg);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .tier-bar {
+    height: 30px;
+    background: var(--bar-bg);
+    border-radius: 4px;
+  }
+  .tier-bar.mid { background: var(--gold); opacity: 0.55; }
+  .tier-bar.hot { background: var(--gold); opacity: 0.9; }
+  .tier-val {
+    min-width: 96px;
+    font-family: 'Display', Georgia, serif;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .tier-val.hot { color: var(--gold); }
+  .tier-note {
+    font-family: -apple-system, sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ── Stacked outcome bar ── */
+  .stack-bar {
+    display: flex;
+    height: 40px;
+    border-radius: 6px;
+    overflow: hidden;
+    gap: 2px;
+  }
+  .stack-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .stack-seg.keep { background: var(--green); }
+  .stack-seg.partial { background: var(--gold); }
+  .stack-seg.loss { background: var(--red); }
+  .stack-seg span { text-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+  .stack-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .stack-legend .leg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .stack-legend .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .stack-legend .dot.keep { background: var(--green); }
+  .stack-legend .dot.partial { background: var(--gold); }
+  .stack-legend .dot.loss { background: var(--red); }
+
   /* ── Footer ── */
   .footer {
     margin-top: 48px;
@@ -503,7 +603,7 @@
   <header class="hero">
     <div class="hero-eyebrow">Survivorship Bias Analysis</div>
     <h1>5537只A股，翻倍的有<em>291</em>只</h1>
-    <p class="hero-sub">2026上半年，全市场中位数收益 −15%。但你身边总有人说自己翻倍了。这篇用数据拆解：他们究竟多幸运？</p>
+    <p class="hero-sub">2026上半年，全市场中位数收益 −15%。但你身边总有人说自己翻倍了。这篇用数据拆解：从选股、板块、波动，到<em>择时</em>——他们究竟多幸运，以及"翻倍"这个词藏了多少水分。</p>
     <div class="hero-meta">
       <span>数据截至 2026-06-24</span>
       <span>涵盖 5,537 只股票</span>
@@ -529,9 +629,9 @@
       <div class="note">5.26% 的股票</div>
     </div>
     <div class="stat-tile">
-      <div class="label">能拿住的翻倍</div>
-      <div class="value gold">66</div>
-      <div class="note">低波动 + 小回撤</div>
+      <div class="label">存在翻倍区间</div>
+      <div class="value gold">573</div>
+      <div class="note">含择时 · 10.4%（见 §VI）</div>
     </div>
   </div>
 
@@ -711,17 +811,77 @@
     </div>
   </section>
 
-  <!-- Section 6: Top Doubled Stocks -->
+  <!-- Section 6: Timing dimension -->
   <section class="section">
     <div class="section-header">
       <span class="section-num">VI</span>
-      <h2 class="section-title">翻倍股 Top 12</h2>
+      <h2 class="section-title">择时维度：翻倍是"到过"还是"拿到"</h2>
+    </div>
+    <p class="section-desc">前面所有概率都藏着一个择时假设——"年初买、死拿到 6/24"。但那个人不需要这样。他只要在半年里<strong>存在某一段单一持有涨过 100%</strong> 就会说自己翻倍，而且可能只吃了一段大涨里的一部分。把择时的自由度还给他，概率完全变了。</p>
+
+    <div class="tier-row">
+      <div class="tier">
+        <div class="tier-label">宽容口径 · ≥200% 大涨</div>
+        <div class="tier-barwrap"><div class="tier-bar" style="width:24.6%"></div></div>
+        <div class="tier-val">2.57%<span class="tier-note">烂择时也翻倍 · 141 只</span></div>
+      </div>
+      <div class="tier">
+        <div class="tier-label">死拿口径 · 端到端 ≥100%</div>
+        <div class="tier-barwrap"><div class="tier-bar mid" style="width:49.9%"></div></div>
+        <div class="tier-val">5.21%<span class="tier-note">年初买拿到底 · 286 只 · ≈1/19</span></div>
+      </div>
+      <div class="tier">
+        <div class="tier-label">完美择时 · 存在翻倍区间</div>
+        <div class="tier-barwrap"><div class="tier-bar hot" style="width:100%"></div></div>
+        <div class="tier-val hot">10.44%<span class="tier-note">某段单一持有涨过 100% · 573 只 · ≈1/10</span></div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:20px;">
+      <div class="callout-head">择时把概率翻了一倍</div>
+      <p>"可翻倍"的股票池从死拿口径的 286 只，精确扩大到完美择时的 <strong>573 只——正好 2.00 倍</strong>。选中翻倍机会的先验从 1/19 抬到 1/10。所以你朋友"随手翻倍"没你想的那么神。</p>
+    </div>
+
+    <h3 class="sub-h">但"到过 2 倍" ≠ "赚到并留住 2 倍"</h3>
+    <p class="section-desc" style="margin-bottom:14px;">这 573 只"曾可翻倍"的股票，到 6/24 的实际结局：</p>
+
+    <div class="stack-bar">
+      <div class="stack-seg keep" style="width:49.9%"><span>49.9%</span></div>
+      <div class="stack-seg partial" style="width:47.5%"><span>47.5%</span></div>
+      <div class="stack-seg loss" style="width:2.6%"></div>
+    </div>
+    <div class="stack-legend">
+      <div class="leg"><span class="dot keep"></span>死拿也翻倍 · 真钻石手（286 只）</div>
+      <div class="leg"><span class="dot partial"></span>中途到过 2 倍但没及时卖，端到端只剩 0~100%（272 只）</div>
+      <div class="leg"><span class="dot loss"></span>中途到过 2 倍，最后还亏了（15 只）</div>
+    </div>
+
+    <div class="callout-red callout" style="margin-top:20px;">
+      <div class="callout-head">最扎心的一层</div>
+      <p>近一半（47.5%）声称"翻倍"的人，描述的其实是一个<strong>已经回吐、或从未兑现的峰值</strong>。全市场 84 只股票的峰值涨幅比端到端高出 100+ 个百分点——你踩中的是烟花，不是台阶。</p>
+    </div>
+
+    <div class="data-table-wrap" style="margin-top:16px;">
+      <table>
+        <thead>
+          <tr><th>代码</th><th>行业</th><th class="num">峰值涨幅</th><th class="num">端到端（6/24）</th><th class="num">回吐</th></tr>
+        </thead>
+        <tbody id="givebackTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 7: Top Doubled Stocks -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">VII</span>
+      <h2 class="section-title">翻倍股 Top 12（端到端口径）</h2>
     </div>
     <div class="stock-grid" id="stockGrid"></div>
   </section>
 
   <footer class="footer">
-    数据来源: Tushare 日线面板 · 2026-01-05 至 2026-06-24 · 5,537 只 A 股
+    数据来源: Tushare 日线面板 · 2026-01-05 至 2026-06-24 · 5,488 只 A 股（≥60 交易日）
   </footer>
 </div>
 
@@ -758,6 +918,17 @@ const DATA = {
     {group:'-30~-20%', total:1733, doubled:164, pct:9.46},
     {group:'-20~-10%', total:388, doubled:43, pct:11.1},
     {group:'>-10%', total:16, doubled:0, pct:0},
+  ],
+  giveback: [
+    {code:'600396.SH', ind:'火力发电', peak:660, end:446, gb:215},
+    {code:'301362.SZ', ind:'电气设备', peak:528, end:366, gb:161},
+    {code:'600683.SH', ind:'区域地产', peak:388, end:204, gb:185},
+    {code:'300164.SZ', ind:'石油开采', peak:318, end:46, gb:272},
+    {code:'300461.SZ', ind:'专用机械', peak:289, end:115, gb:174},
+    {code:'000890.SZ', ind:'环境保护', peak:246, end:66, gb:180},
+    {code:'300986.SZ', ind:'建筑工程', peak:222, end:37, gb:186},
+    {code:'600759.SH', ind:'石油开采', peak:186, end:-31, gb:217},
+    {code:'002082.SZ', ind:'中成药', peak:155, end:-13, gb:168},
   ],
   topStocks: [
     {code:'688146.SH', ind:'半导体', ret:824.6, vol:99.1, dd:-19.9},
@@ -912,6 +1083,22 @@ function buildSectorTable() {
   });
 }
 
+function buildGivebackTable() {
+  const tbody = document.getElementById('givebackTable');
+  DATA.giveback.forEach(s => {
+    const tr = document.createElement('tr');
+    const endClass = s.end >= 100 ? 'green-val' : (s.end < 0 ? 'red-val' : '');
+    tr.innerHTML = `
+      <td>${s.code}</td>
+      <td>${s.ind}</td>
+      <td class="num highlight">+${s.peak}%</td>
+      <td class="num ${endClass}">${s.end >= 0 ? '+' : ''}${s.end}%</td>
+      <td class="num red-val">−${s.gb} pt</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
 function buildStockGrid() {
   const grid = document.getElementById('stockGrid');
   DATA.topStocks.forEach(s => {
@@ -937,6 +1124,7 @@ function render() {
   drawBarChart('volChart', DATA.vol, 'group', 'pct', '波动率分层 — 翻倍概率');
   drawBarChart('ddChart', DATA.dd, 'group', 'pct', '最大回撤分层 — 翻倍概率');
   buildSectorTable();
+  buildGivebackTable();
   buildStockGrid();
 }
 
